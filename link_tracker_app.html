@@ -1,0 +1,658 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Courier New', monospace; }
+  
+  #app {
+    min-height: 100vh;
+    background: #0a0a0f;
+    color: #e2e8f0;
+    padding: 2rem 1rem;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #00f5a0, #00d9f5);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .logo-text span {
+    color: #00f5a0;
+  }
+
+  .tagline {
+    font-size: 14px;
+    color: #64748b;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    color: #f1f5f9;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    letter-spacing: -1px;
+  }
+
+  .hero p {
+    font-size: 15px;
+    color: #94a3b8;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .create-box {
+    max-width: 620px;
+    margin: 2rem auto;
+    background: #12121a;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 1.75rem;
+  }
+
+  .create-box label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #00f5a0;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #urlInput {
+    flex: 1;
+    min-width: 200px;
+    background: #0d0d16;
+    border: 1px solid #2d3748;
+    border-radius: 10px;
+    color: #e2e8f0;
+    font-size: 14px;
+    padding: 12px 16px;
+    font-family: 'Courier New', monospace;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #urlInput:focus {
+    border-color: #00f5a0;
+  }
+
+  #urlInput::placeholder {
+    color: #475569;
+  }
+
+  #createBtn {
+    background: linear-gradient(135deg, #00f5a0, #00d9f5);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  #createBtn:hover { opacity: 0.9; }
+  #createBtn:active { transform: scale(0.97); }
+
+  .error-msg {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #f87171;
+    font-family: -apple-system, sans-serif;
+    display: none;
+  }
+
+  .stats-header {
+    max-width: 620px;
+    margin: 2rem auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .stats-header h2 {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  .total-badge {
+    background: #1e293b;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .total-badge span {
+    color: #00f5a0;
+    font-weight: 700;
+  }
+
+  .links-list {
+    max-width: 620px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .link-card {
+    background: #12121a;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 1.25rem;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .link-card:hover {
+    border-color: #2d3748;
+  }
+
+  .link-card.pulse-effect {
+    border-color: #00f5a0 !important;
+    animation: cardPulse 0.6s ease;
+  }
+
+  @keyframes cardPulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,245,160,0.3); }
+    100% { box-shadow: 0 0 0 12px rgba(0,245,160,0); }
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .original-url {
+    font-size: 12px;
+    color: #64748b;
+    font-family: 'Courier New', monospace;
+    word-break: break-all;
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #334155;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+    flex-shrink: 0;
+    font-family: monospace;
+  }
+
+  .delete-btn:hover {
+    color: #f87171;
+    background: rgba(248,113,113,0.1);
+  }
+
+  .tracking-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .tracking-url {
+    flex: 1;
+    min-width: 160px;
+    font-size: 13px;
+    color: #00f5a0;
+    font-family: 'Courier New', monospace;
+    background: #0d0d16;
+    border: 1px solid #1a2744;
+    border-radius: 8px;
+    padding: 8px 12px;
+    word-break: break-all;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .tracking-url:hover {
+    border-color: #00f5a0;
+  }
+
+  .copy-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover {
+    background: #263548;
+    color: #e2e8f0;
+  }
+
+  .copy-btn.copied {
+    background: rgba(0,245,160,0.15);
+    border-color: #00f5a0;
+    color: #00f5a0;
+  }
+
+  .card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .click-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -1px;
+    font-family: 'Courier New', monospace;
+    transition: all 0.3s;
+  }
+
+  .count-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #475569;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #475569;
+    transition: background 0.3s;
+  }
+
+  .dot.active {
+    background: #00f5a0;
+    box-shadow: 0 0 6px #00f5a0;
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .created-at {
+    font-size: 11px;
+    color: #334155;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .simulate-btn {
+    background: none;
+    border: 1px solid #1e293b;
+    color: #475569;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .simulate-btn:hover {
+    border-color: #00d9f5;
+    color: #00d9f5;
+  }
+
+  .mini-chart {
+    margin-top: 14px;
+    border-top: 1px solid #1e293b;
+    padding-top: 12px;
+  }
+
+  .mini-chart-label {
+    font-size: 10px;
+    color: #334155;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 36px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: #1e293b;
+    min-height: 3px;
+    transition: height 0.4s ease, background 0.3s;
+    position: relative;
+  }
+
+  .bar.has-data {
+    background: linear-gradient(180deg, #00f5a0, #00d9f5);
+    opacity: 0.7;
+  }
+
+  .bar.latest {
+    opacity: 1;
+  }
+
+  .empty-state {
+    max-width: 620px;
+    margin: 1rem auto;
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #334155;
+  }
+
+  .empty-state .big-icon {
+    font-size: 40px;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+  }
+
+  .empty-state p {
+    font-size: 14px;
+    color: #475569;
+    font-family: -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #00f5a0;
+    color: #0a0a0f;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+
+<div id="app">
+  <div class="hero">
+    <div class="logo">
+      <div class="logo-icon">&#128279;</div>
+      <div class="logo-text">Track<span>Ly</span></div>
+    </div>
+    <p class="tagline">Link Intelligence</p>
+    <h1>Know who clicks<br>your links</h1>
+    <p>Paste any URL, get a tracking link instantly.<br>Share it anywhere — every click is counted.</p>
+  </div>
+
+  <div class="create-box">
+    <label>&#9679; Paste your destination URL</label>
+    <div class="input-row">
+      <input type="text" id="urlInput" placeholder="https://your-link.com/page" />
+      <button id="createBtn" onclick="createLink()">&#10132; TRACK IT</button>
+    </div>
+    <div class="error-msg" id="errorMsg">Please enter a valid URL starting with http:// or https://</div>
+  </div>
+
+  <div class="stats-header" id="statsHeader" style="display:none">
+    <h2>&#9679; Your tracked links</h2>
+    <div class="total-badge">Total clicks: <span id="totalClicks">0</span></div>
+  </div>
+
+  <div class="links-list" id="linksList"></div>
+
+  <div class="empty-state" id="emptyState">
+    <div class="big-icon">&#128200;</div>
+    <p>No tracked links yet.<br>Paste a URL above and click Track It to get started.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEMO_BASE = window.location.href.split('?')[0];
+let links = [];
+let idCounter = 1;
+
+function getId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let r = '';
+  for (let i = 0; i < 7; i++) r += chars[Math.floor(Math.random() * chars.length)];
+  return r;
+}
+
+function now() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function createLink() {
+  const input = document.getElementById('urlInput');
+  const err = document.getElementById('errorMsg');
+  let url = input.value.trim();
+  
+  if (!url) { showErr('Please paste a URL first'); return; }
+  if (!/^https?:\/\//i.test(url)) {
+    if (url.includes('.')) url = 'https://' + url;
+    else { showErr('Please enter a valid URL starting with http:// or https://'); return; }
+  }
+  err.style.display = 'none';
+
+  const id = getId();
+  const link = {
+    id,
+    original: url,
+    trackingUrl: `https://trk.ly/${id}`,
+    clicks: 0,
+    history: new Array(14).fill(0),
+    createdAt: now()
+  };
+
+  links.unshift(link);
+  input.value = '';
+  renderAll();
+  showToast('Tracking link created!');
+}
+
+function showErr(msg) {
+  const err = document.getElementById('errorMsg');
+  err.textContent = msg;
+  err.style.display = 'block';
+}
+
+function simulateClick(id) {
+  const link = links.find(l => l.id === id);
+  if (!link) return;
+  link.clicks++;
+  link.history.push(1);
+  link.history.shift();
+  renderAll();
+
+  const card = document.getElementById('card-' + id);
+  if (card) {
+    card.classList.add('pulse-effect');
+    setTimeout(() => card.classList.remove('pulse-effect'), 800);
+  }
+  updateTotal();
+}
+
+function deleteLink(id) {
+  links = links.filter(l => l.id !== id);
+  renderAll();
+}
+
+function copyUrl(url, btnId) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.textContent = '&#10003; COPIED';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = 'COPY';
+      btn.classList.remove('copied');
+    }, 2000);
+  }
+  showToast('Copied to clipboard!');
+}
+
+function updateTotal() {
+  const total = links.reduce((s, l) => s + l.clicks, 0);
+  const el = document.getElementById('totalClicks');
+  if (el) el.textContent = total;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function renderAll() {
+  const list = document.getElementById('linksList');
+  const empty = document.getElementById('emptyState');
+  const statsHeader = document.getElementById('statsHeader');
+
+  if (links.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    statsHeader.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  statsHeader.style.display = 'flex';
+  updateTotal();
+
+  list.innerHTML = links.map(link => {
+    const maxH = Math.max(...link.history, 1);
+    const bars = link.history.map((v, i) => {
+      const h = Math.round((v / maxH) * 34);
+      const isLatest = i === link.history.length - 1;
+      const hasData = v > 0;
+      return `<div class="bar ${hasData ? 'has-data' : ''} ${isLatest && hasData ? 'latest' : ''}" style="height: ${h || 3}px;" title="${v} click${v !== 1 ? 's' : ''}"></div>`;
+    }).join('');
+
+    const shortOriginal = link.original.length > 55 ? link.original.substring(0, 52) + '...' : link.original;
+    const btnId = 'cpbtn-' + link.id;
+
+    return `
+    <div class="link-card" id="card-${link.id}">
+      <div class="card-top">
+        <div class="original-url">${shortOriginal}</div>
+        <button class="delete-btn" onclick="deleteLink('${link.id}')" title="Remove">&#10005;</button>
+      </div>
+      <div class="tracking-row">
+        <div class="tracking-url" onclick="copyUrl('${link.trackingUrl}', '${btnId}')" title="Click to copy">${link.trackingUrl}</div>
+        <button class="copy-btn" id="${btnId}" onclick="copyUrl('${link.trackingUrl}', '${btnId}')">COPY</button>
+      </div>
+      <div class="card-bottom">
+        <div class="click-count">
+          <div class="dot ${link.clicks > 0 ? 'active' : ''}"></div>
+          <div>
+            <div class="count-num" id="count-${link.id}">${link.clicks}</div>
+            <div class="count-label">clicks</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="created-at">Created ${link.createdAt}</div>
+          <button class="simulate-btn" onclick="simulateClick('${link.id}')" style="margin-top:6px">+ Simulate click</button>
+        </div>
+      </div>
+      <div class="mini-chart">
+        <div class="mini-chart-label">&#9641; Click activity (last 14 events)</div>
+        <div class="bar-row">${bars}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+renderAll();
+
+document.getElementById('urlInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') createLink();
+});
+</script>

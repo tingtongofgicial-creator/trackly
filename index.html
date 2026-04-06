@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackLy — Link Intelligence</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Courier New', monospace; }
+
+    #app {
+      min-height: 100vh;
+      background: #0a0a0f;
+      color: #e2e8f0;
+      padding: 2rem 1rem;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #00f5a0, #00d9f5);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .logo-text span { color: #00f5a0; }
+
+    .tagline {
+      font-size: 14px;
+      color: #64748b;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+      letter-spacing: -1px;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: #94a3b8;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .create-box {
+      max-width: 620px;
+      margin: 2rem auto;
+      background: #12121a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.75rem;
+    }
+
+    .create-box label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #00f5a0;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #urlInput {
+      flex: 1;
+      min-width: 200px;
+      background: #0d0d16;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 14px;
+      padding: 12px 16px;
+      font-family: 'Courier New', monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #urlInput:focus { border-color: #00f5a0; }
+    #urlInput::placeholder { color: #475569; }
+    #urlInput:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #createBtn {
+      background: linear-gradient(135deg, #00f5a0, #00d9f5);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    #createBtn:hover { opacity: 0.9; }
+    #createBtn:active { transform: scale(0.97); }
+    #createBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .error-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #f87171;
+      font-family: -apple-system, sans-serif;
+      display: none;
+    }
+
+    .stats-header {
+      max-width: 620px;
+      margin: 2rem auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stats-header h2 {
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .total-badge {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .total-badge span { color: #00f5a0; font-weight: 700; }
+
+    .links-list {
+      max-width: 620px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-card {
+      background: #12121a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 1.25rem;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .link-card:hover { border-color: #2d3748; }
+
+    .link-card.pulse-effect {
+      border-color: #00f5a0 !important;
+      animation: cardPulse 0.6s ease;
+    }
+
+    @keyframes cardPulse {
+      0% { box-shadow: 0 0 0 0 rgba(0,245,160,0.3); }
+      100% { box-shadow: 0 0 0 12px rgba(0,245,160,0); }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .original-url {
+      font-size: 12px;
+      color: #64748b;
+      font-family: 'Courier New', monospace;
+      word-break: break-all;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #334155;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      flex-shrink: 0;
+      font-family: monospace;
+    }
+
+    .delete-btn:hover { color: #f87171; background: rgba(248,113,113,0.1); }
+
+    .tracking-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tracking-url {
+      flex: 1;
+      min-width: 160px;
+      font-size: 13px;
+      color: #00f5a0;
+      font-family: 'Courier New', monospace;
+      background: #0d0d16;
+      border: 1px solid #1a2744;
+      border-radius: 8px;
+      padding: 8px 12px;
+      word-break: break-all;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .tracking-url:hover { border-color: #00f5a0; }
+
+    .copy-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { background: #263548; color: #e2e8f0; }
+    .copy-btn.copied { background: rgba(0,245,160,0.15); border-color: #00f5a0; color: #00f5a0; }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .click-count { display: flex; align-items: center; gap: 8px; }
+
+    .count-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -1px;
+      font-family: 'Courier New', monospace;
+      transition: all 0.3s;
+    }
+
+    .count-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #475569;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #475569;
+      transition: background 0.3s;
+    }
+
+    .dot.active {
+      background: #00f5a0;
+      box-shadow: 0 0 6px #00f5a0;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .created-at {
+      font-size: 11px;
+      color: #334155;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .view-clicks-btn {
+      background: none;
+      border: 1px solid #1e293b;
+      color: #475569;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+
+    .view-clicks-btn:hover { border-color: #00d9f5; color: #00d9f5; }
+
+    .mini-chart {
+      margin-top: 14px;
+      border-top: 1px solid #1e293b;
+      padding-top: 12px;
+    }
+
+    .mini-chart-label {
+      font-size: 10px;
+      color: #334155;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 36px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: #1e293b;
+      min-height: 3px;
+      transition: height 0.4s ease, background 0.3s;
+    }
+
+    .bar.has-data { background: linear-gradient(180deg, #00f5a0, #00d9f5); opacity: 0.7; }
+    .bar.latest { opacity: 1; }
+
+    .empty-state {
+      max-width: 620px;
+      margin: 1rem auto;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #334155;
+    }
+
+    .empty-state .big-icon { font-size: 40px; margin-bottom: 1rem; opacity: 0.4; }
+
+    .empty-state p {
+      font-size: 14px;
+      color: #475569;
+      font-family: -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+
+    /* Click Details Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #12121a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 560px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #00f5a0;
+      letter-spacing: 1px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #475569;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover { color: #f87171; }
+
+    .click-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1a1a2e;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .click-row:last-child { border-bottom: none; }
+
+    .click-time { font-size: 11px; color: #475569; }
+    .click-ip { font-size: 12px; color: #94a3b8; font-family: 'Courier New', monospace; }
+    .click-ua { font-size: 11px; color: #334155; word-break: break-all; margin-top: 2px; }
+    .click-ref { font-size: 11px; color: #1a4a3a; }
+
+    .no-clicks { font-size: 13px; color: #334155; text-align: center; padding: 2rem; font-family: -apple-system, sans-serif; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #00f5a0;
+      color: #0a0a0f;
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 999;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #475569;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="hero">
+    <div class="logo">
+      <div class="logo-icon">🔗</div>
+      <div class="logo-text">Track<span>Ly</span></div>
+    </div>
+    <p class="tagline">Link Intelligence</p>
+    <h1>Know who clicks<br>your links</h1>
+    <p>Paste any URL, get a tracking link instantly.<br>Share it anywhere — every click is counted.</p>
+  </div>
+
+  <div class="create-box">
+    <label>● Paste your destination URL</label>
+    <div class="input-row">
+      <input type="text" id="urlInput" placeholder="https://your-link.com/page" />
+      <button id="createBtn" onclick="createLink()">➢ TRACK IT</button>
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div class="stats-header" id="statsHeader" style="display:none">
+    <h2>● Your tracked links</h2>
+    <div class="total-badge">Total clicks: <span id="totalClicks">0</span></div>
+  </div>
+
+  <div class="links-list" id="linksList">
+    <div class="loading">Loading your links...</div>
+  </div>
+
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="big-icon">📈</div>
+    <p>No tracked links yet.<br>Paste a URL above and click Track It to get started.</p>
+  </div>
+</div>
+
+<!-- Click Details Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">● Click Details</div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── API Helpers ──────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Request failed');
+  }
+  return res.json();
+}
+
+// ── State ────────────────────────────────────────────────────────────────────
+let links = [];
+
+// ── Load links from server ───────────────────────────────────────────────────
+async function loadLinks() {
+  try {
+    links = await api('GET', '/api/links');
+    renderAll();
+  } catch (e) {
+    document.getElementById('linksList').innerHTML =
+      `<div class="loading" style="color:#f87171">Failed to load links. Is the server running?</div>`;
+  }
+}
+
+// ── Create link ──────────────────────────────────────────────────────────────
+async function createLink() {
+  const input = document.getElementById('urlInput');
+  const btn = document.getElementById('createBtn');
+  const err = document.getElementById('errorMsg');
+  const url = input.value.trim();
+
+  err.style.display = 'none';
+  if (!url) { showErr('Please paste a URL first'); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'CREATING...';
+  input.disabled = true;
+
+  try {
+    const newLink = await api('POST', '/api/links', { url });
+    links.unshift(newLink);
+    input.value = '';
+    renderAll();
+    showToast('Tracking link created!');
+  } catch (e) {
+    showErr(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '➢ TRACK IT';
+    input.disabled = false;
+    input.focus();
+  }
+}
+
+// ── Delete link ──────────────────────────────────────────────────────────────
+async function deleteLink(shortId) {
+  try {
+    await api('DELETE', `/api/links/${shortId}`);
+    links = links.filter(l => l.shortId !== shortId);
+    renderAll();
+    showToast('Link deleted.');
+  } catch (e) {
+    showToast('Failed to delete link.');
+  }
+}
+
+// ── View click details ────────────────────────────────────────────────────────
+async function viewClicks(shortId) {
+  document.getElementById('modalTitle').textContent = `● Clicks for /${shortId}`;
+  document.getElementById('modalBody').innerHTML = '<div class="loading">Loading clicks...</div>';
+  document.getElementById('modalOverlay').classList.add('open');
+
+  try {
+    const clicks = await api('GET', `/api/links/${shortId}/clicks?limit=50`);
+
+    if (!clicks.length) {
+      document.getElementById('modalBody').innerHTML = '<div class="no-clicks">No clicks recorded yet. Share your tracking link!</div>';
+      return;
+    }
+
+    document.getElementById('modalBody').innerHTML = clicks.map(c => `
+      <div class="click-row">
+        <div class="click-time">${new Date(c.timestamp).toLocaleString()}</div>
+        <div class="click-ip">IP: ${c.ip || 'Unknown'}</div>
+        ${c.referer ? `<div class="click-ref">Ref: ${c.referer}</div>` : ''}
+        <div class="click-ua">${(c.userAgent || '').substring(0, 100)}</div>
+      </div>
+    `).join('');
+  } catch (e) {
+    document.getElementById('modalBody').innerHTML = '<div class="no-clicks" style="color:#f87171">Failed to load click data.</div>';
+  }
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ── Copy URL ─────────────────────────────────────────────────────────────────
+function copyUrl(url, btnId) {
+  navigator.clipboard?.writeText(url).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.textContent = '✓ COPIED';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+  }
+  showToast('Copied to clipboard!');
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function showErr(msg) {
+  const err = document.getElementById('errorMsg');
+  err.textContent = msg;
+  err.style.display = 'block';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function formatDate(iso) {
+  try {
+    return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch { return iso; }
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function renderAll() {
+  const list = document.getElementById('linksList');
+  const empty = document.getElementById('emptyState');
+  const statsHeader = document.getElementById('statsHeader');
+  const totalEl = document.getElementById('totalClicks');
+
+  if (links.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    statsHeader.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  statsHeader.style.display = 'flex';
+
+  const totalClicks = links.reduce((s, l) => s + (l.clicks || 0), 0);
+  if (totalEl) totalEl.textContent = totalClicks;
+
+  list.innerHTML = links.map(link => {
+    // Build a simple 14-bar chart from click count (visual only)
+    const history = link.history || new Array(14).fill(0);
+    const maxH = Math.max(...history, 1);
+    const bars = history.map((v, i) => {
+      const h = Math.round((v / maxH) * 34);
+      const isLatest = i === history.length - 1;
+      const hasData = v > 0;
+      return `<div class="bar ${hasData ? 'has-data' : ''} ${isLatest && hasData ? 'latest' : ''}" style="height:${h || 3}px" title="${v} click${v !== 1 ? 's' : ''}"></div>`;
+    }).join('');
+
+    const shortUrl = link.originalUrl && link.originalUrl.length > 55
+      ? link.originalUrl.substring(0, 52) + '...'
+      : (link.originalUrl || '');
+    const btnId = 'cpbtn-' + link.shortId;
+
+    return `
+    <div class="link-card" id="card-${link.shortId}">
+      <div class="card-top">
+        <div class="original-url">${shortUrl}</div>
+        <button class="delete-btn" onclick="deleteLink('${link.shortId}')" title="Remove">✕</button>
+      </div>
+      <div class="tracking-row">
+        <div class="tracking-url" onclick="copyUrl('${link.trackingUrl}', '${btnId}')" title="Click to copy">${link.trackingUrl}</div>
+        <button class="copy-btn" id="${btnId}" onclick="copyUrl('${link.trackingUrl}', '${btnId}')">COPY</button>
+      </div>
+      <div class="card-bottom">
+        <div class="click-count">
+          <div class="dot ${link.clicks > 0 ? 'active' : ''}"></div>
+          <div>
+            <div class="count-num">${link.clicks || 0}</div>
+            <div class="count-label">clicks</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="created-at">Created ${formatDate(link.createdAt)}</div>
+          <button class="view-clicks-btn" onclick="viewClicks('${link.shortId}')" style="margin-top:6px">View clicks</button>
+        </div>
+      </div>
+      <div class="mini-chart">
+        <div class="mini-chart-label">▥ Click activity (last 14 events)</div>
+        <div class="bar-row">${bars}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+loadLinks();
+
+// Poll for fresh data every 15 seconds (real-time feel)
+setInterval(loadLinks, 15000);
+
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') createLink();
+});
+</script>
+</body>
+</html>
